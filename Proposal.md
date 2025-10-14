@@ -115,69 +115,198 @@ Users can configure which information categories are read aloud.
 - **Version Control:** Git and GitHub for repository management
 - **Model Training:** Google Colab for fine-tuning Gemini model
 ---
+## Section 3: ALGORITHMS
 
-### 3.3 Custom Deep Learning Model for Text Recognition
+### 3.1 Overview
 
-**Goal:** Recognize text from label regions using our **custom-trained OCR model built from scratch**.
+This is a **computer vision-driven** application that processes food package images through a deep learning pipeline with four major components:
 
-**Training Our Model from Scratch:**
+1. **Label Region Detection** – Locate text-containing areas using OpenCV
+2. **Text Recognition via Custom-Trained OCR Model** – Extract text using our model built from scratch
+3. **Information Extraction** – Parse text into structured categories (ingredients, nutrition, allergens)
+4. **Accessible Output** – Deliver results via large-text display and text-to-speech
+5. **Interactive Q&A via Fine-Tuned Gemini** – Enable natural language queries about scanned products (Extra Credit)
+
+**Key Innovation:**
+
+We are **building our own deep learning OCR model from scratch** using TensorFlow/Keras. This is **NOT a pre-existing model**—we design the architecture, collect 5,000+ food label images, manually annotate them, and train specifically for food package text recognition. The model handles challenges like small fonts, varied layouts, and low-contrast backgrounds that generic OCR cannot handle effectively.
+
+Additionally, we are **fine-tuning Gemini** to enable intelligent Q&A interactions after scanning, allowing users to ask natural language questions about the product information.
+
+### 3.2 Label Region Detection
+
+**Goal:** Extract text-containing regions from package images for the deep learning model.
+
+**Method:**
+- Grayscale conversion and bilateral filtering to reduce noise
+- Canny edge detection + `findContours()` to identify text boundaries
+- Filter by aspect ratio (1.5-10) and minimum area (>3% of image)
+- Extract top 5 regions (adjustable parameter: `Detect_Number_Label_Areas`)
+- Reference: [OpenCV Contours Tutorial](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html)
+
+### 3.3 Custom Deep Learning OCR Model (Built from Scratch)
+
+**Goal:** Recognize text from label regions using our **custom-built OCR model trained from scratch**.
+
+**Building Our Model from Scratch:**
 
 **Architecture:**
-- Custom CNN-based text recognition model built using TensorFlow/Keras
-- **NOT using any pre-existing OCR model** - this is built and trained entirely by our team
-- Architecture: Convolutional layers → LSTM layers → CTC decoder
+- Custom CNN-LSTM-CTC architecture built using TensorFlow/Keras
+- **NOT using any pre-existing OCR model** – this is designed and trained entirely by our team
+- Architecture layers:
+  - Convolutional layers for feature extraction from text images
+  - Bidirectional LSTM layers for sequence modeling
+  - CTC (Connectionist Temporal Classification) decoder for variable-length text output
 - Output: Character sequences with confidence scores
 
 **Dataset Creation:**
-- 5,000+ real food label images (cereals, snacks, beverages, canned goods)
-- Manual ground truth annotation for all text
-- Hosted on Google Drive with documentation
+- 5,000+ real food label images across categories (cereals, snacks, beverages, canned goods, dairy)
+- Manual ground truth annotation for all text regions
+- Includes diverse fonts, sizes, layouts, and backgrounds
+- Dataset hosted on Google Drive with full documentation
 
-**Data Augmentation (Expanding to 5x training samples):**
+**Data Augmentation (Expanding to 25,000+ training samples):**
 
-We apply extensive augmentation to handle real-world conditions:
-- **Geometric:** Rotation (±15°), perspective distortion, random cropping
-- **Lighting:** Brightness/contrast variation (±30%), shadow/glare simulation
-- **Quality:** Blur, motion blur, noise, compression artifacts
-- **Text-specific:** Font weight variation, elastic distortion, random occlusion
+We apply extensive augmentation to handle real-world scanning conditions:
+- **Geometric Transformations:** Rotation (±15°), perspective distortion, random cropping (0.8-1.2×)
+- **Lighting Variations:** Brightness adjustment (±30%), contrast variation (0.7-1.3×), shadow/glare simulation
+- **Image Quality:** Gaussian blur, motion blur, noise addition, JPEG compression artifacts
+- **Text-Specific:** Font weight variation, elastic distortion, random occlusion
 
-This ensures robust performance under varied lighting, angles, and package conditions.
+This ensures robust performance under varied lighting, camera angles, and package conditions encountered in real grocery stores.
 
-**Training Setup:**
-- Platform: Google Colab Pro with GPU
-- Framework: TensorFlow 2.14 + Keras
+**Training Configuration:**
+- Platform: Google Colab Pro with GPU (Tesla T4/V100)
+- Framework: TensorFlow 2.14 + Keras API
+- Loss Function: CTC loss for sequence-to-sequence learning
+- Optimizer: AdamW with cosine learning rate decay
+- Training Duration: 80-100 epochs with early stopping
+- Batch Size: 32 images
+- Validation Split: 80% training, 20% validation
+- Target Performance: <5% Character Error Rate (CER)
 
-**Deployment:**
-- TensorFlow Lite (.tflite) format for mobile
-- On-device inference for privacy
+**Model Deployment:**
+- Convert trained model to TensorFlow Lite (.tflite) format for mobile deployment
+- Post-training INT8 quantization for faster inference (<100ms per region)
+- Final model size: <50MB for efficient on-device storage
+- All inference runs on-device (no cloud calls required for privacy)
 
 **References:**
-- [TensorFlow Lite Android](https://www.tensorflow.org/lite/android)
-- [Data Augmentation Guide](https://www.tensorflow.org/tutorials/images/data_augmentation)
+- [TensorFlow Lite for Android](https://www.tensorflow.org/lite/android)
+- [CTC Loss Guide](https://distill.pub/2017/ctc/)
+- [Data Augmentation Tutorial](https://www.tensorflow.org/tutorials/images/data_augmentation)
 
-### 3.6 Fine-Tuned Gemini for Interactive Q&A (Extra Credit)
+### 3.4 Information Extraction and Analysis
 
-**Goal:** Enable natural language interaction with scanned food label information.
+**Goal:** Parse recognized text into structured information categories using NLP.
 
-**Purpose:** After successfully scanning and extracting all product information, users can ask questions about the food in natural language rather than just hearing a fixed sequence of information.
+**Processing Pipeline:**
+
+1. **Section Detection**  
+   - Use regex patterns to identify section boundaries:
+     - `(Ingredients?|Contains)[:\s]` → Ingredients section
+     - `(Nutrition Facts?|Nutritional Information)` → Nutrition table
+     - `(Best Before|Use By|Expiry)[:\s]` → Date information
+     - `(Allergen|May Contain)` → Allergen warnings
+
+2. **Ingredient Parsing**  
+   - Split ingredient list by commas/semicolons
+   - Identify major ingredients (first 3-5 items by order)
+   - Extract percentage values when present: `Sugar (40%)`
+
+3. **Nutrition Extraction**  
+   - Pattern matching for nutrient-value pairs: `(Protein|Fat|Sugar|Calories)\s*:\s*(\d+\.?\d*)\s*(g|mg|kcal)`
+   - Extract key values: calories, protein, fats, sugars
+
+4. **Expiry Date Recognition**  
+   - Handle multiple formats: DD/MM/YYYY, "Best Before JAN 2026", MM-YYYY
+   - Validate using calendar logic
+
+5. **Personalized Allergen Check**  
+   - Load user's allergen profile from local SQLite database
+   - Compare extracted ingredients against common allergens: Milk, Eggs, Peanuts, Tree Nuts, Soy, Wheat, Fish, Shellfish, Sesame
+   - Generate priority alert if allergen detected
+
+6. **Harmful Ingredient Detection**  
+   - Match against database of concerning additives:
+     - Artificial colors (E102-E180)
+     - Preservatives (E200-E297)
+     - Known carcinogens (user-configurable)
+
+**Implementation:** All processing on-device using Kotlin/Java, <500ms processing time
+
+### 3.5 Accessible Output Generation
+
+**Goal:** Deliver information through dual accessible output modes for blind and low-vision users.
+
+**Two Output Modes:**
+
+**1. Visual Display (for partial-vision users)**
+- Large sans-serif font (24-32sp, adjustable via accessibility settings)
+- Section headers for organization: Product Name, Allergens, Ingredients, Nutrition, Expiry, Instructions
+- Red-highlighted allergen warnings for emphasis
+
+**2. Text-to-Speech Audio Output**
+- Android native `TextToSpeech` API
+- Narration order (prioritized for safety):
+  1. Allergen Alert (if detected)
+  2. Product Name
+  3. Ingredients (major or all, based on preference)
+  4. Key Nutrition (calories, protein, fats, sugars - user-selected)
+  5. Expiry Date (if enabled)
+  6. Usage Instructions (if enabled)
+- User controls: play/pause, skip section, replay, adjust speed (0.5-2.0×)
+- Reference: [Android TextToSpeech Documentation](https://developer.android.com/reference/android/speech/tts/TextToSpeech)
+
+**User Preference Customization:**
+- Select which information categories to read aloud
+- Choose "major ingredients only" vs. complete ingredient list
+- Enable/disable harmful ingredient warnings
+- Adjust speech rate and volume
+- All preferences stored in SharedPreferences for persistence
+
+### 3.6 Fine-Tuned Gemini for Interactive Q&A (Extra Credit: 30 Points)
+
+**Goal:** Enable natural language interaction with scanned food label information through an intelligent conversational interface.
+
+**Purpose:**  
+After successfully scanning and extracting all product information using our custom OCR model, users can ask questions about the food in natural language rather than listening to a fixed sequence. This provides personalized, context-aware responses tailored to individual dietary concerns.
 
 **Implementation:**
-- Fine-tune Gemini model on food label Q&A dataset
-- Input: Extracted product information + user's spoken/typed question
-- Output: Natural language answers specific to that product
+
+**Fine-Tuning Process:**
+- Base Model: Gemini Pro with multimodal capabilities
+- Training Data: Custom Q&A dataset created from food label information
+  - 2,000+ question-answer pairs covering: ingredient queries, nutritional concerns, allergen questions, dietary restrictions, preparation instructions
+
+**User Interaction Flow:**
+1. User scans product → OCR extracts all information
+2. User activates voice/text Q&A mode
+3. User asks question: "Can I eat this if I'm lactose intolerant?"
+4. Fine-tuned Gemini analyzes extracted information + user query
+5. Provides natural language answer: "No, this product contains milk and whey protein, which are dairy ingredients. It's not suitable for lactose intolerance."
 
 **Example Interactions:**
-- User: "Is this safe for my diabetes?"
-- Gemini: "This product contains 12g of sugar per serving, which is moderate. Check with your doctor about your specific limits."
 
-- User: "What's the main protein source?"
-- Gemini: "The main protein source is whey protein isolate, listed as the second ingredient."
+*User: "Is this safe for my diabetes?"*  
+Gemini: "This product contains 12g of sugar per serving, which is moderate. The total carbohydrate content is 28g. Please check with your doctor about your specific daily limits."
 
-**Training Data:**
-- Create Q&A pairs based on food labels
-- Include dietary concern queries
-- Fine-tune on Google Cloud/Colab
+*User: "What's the main protein source?"*  
+Gemini: "The main protein source is whey protein isolate, listed as the second ingredient at 25% of the product."
 
+**Technical Implementation:**
+- API Integration: Gemini API via REST calls (asynchronous)
+- Input: JSON payload with extracted product data + user question
+- Output: Natural language response
+- Fallback: If Gemini unavailable, use rule-based keyword matching
+- Privacy: User can choose on-device-only mode (disables Gemini, uses local rules)
+
+**References:**
+- [Gemini API Documentation](https://ai.google.dev/gemini-api/docs)
+- [Fine-Tuning Guide](https://ai.google.dev/gemini-api/docs/model-tuning)
+
+**Why This Adds Value:**  
+Instead of rigid, pre-programmed output sequences, users get personalized, conversational responses that directly address their specific dietary concerns, making the app more accessible and user-friendly for the visually impaired community.
 ---
 
 ## References for Alogrithms
