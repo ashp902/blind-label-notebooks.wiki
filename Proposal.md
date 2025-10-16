@@ -66,7 +66,7 @@ To ensure reliable text detection, extraction, and recognition, the following op
 
 **Figure 1.1e: Curved surface example (bottle or can label)**
 
-![Curved bottle surface showing wrap-around text, slightly distorted at edges but within acceptable range for OCR processing](https://images.openfoodfacts.org/images/products/941/474/203/8008/nutrition_en.15.400.jpg)
+![Curved bottle surface showing wrap-around text, slightly distorted at edges but within acceptable range for OCR processing](https://lh3.googleusercontent.com/proxy/gYYMoflMHUwt5oLRdH6zuTHP2sXwkbFSqsjrU4K23bSyP2yzGR1Cya_Ca0iZvuNue062mJbPBCQfOiCWAZvWdWTPehvV_-BvJ9j9Ll8rhmHN-rJNfEYAUlrjr0NW6Niknxx5FJg07POnM1QXCmL46igyMb-ttw)
 
 ---
 ## Section 1.2: OUTPUT
