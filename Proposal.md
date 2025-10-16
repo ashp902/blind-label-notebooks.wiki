@@ -55,6 +55,19 @@ To ensure reliable text detection, extraction, and recognition, the following op
 **Figure 1.1b: Back of product package showing ingredients list and nutrition facts**
 
 ![Back of cereal box showing ingredients list and nutrition facts table with clear, high-contrast text meeting all operating constraints](https://github.com/user-attachments/assets/301d0d3a-5b36-48a6-aeec-766d32e506d7)
+
+**Figure 1.1c: Unconventional design with stylized text and non-uniform backgrounds**  
+
+![Front of artistic snack package with unconventional design, bright color palette, and non-uniform text placement](https://foodwatch.com.au/images/stories/p-labelling/NIP_Milk__Ldpe.jpg)  
+
+**Figure 1.1d: Label with clear boundaries between text blocks**
+
+![Product back label showing well-defined rectangular text blocks for ingredients, nutrition facts, and allergens](https://iastate.pressbooks.pub/app/uploads/sites/51/2021/05/package-example-back.png)  
+
+**Figure 1.1e: Curved surface example (bottle or can label)**
+
+![Curved bottle surface showing wrap-around text, slightly distorted at edges but within acceptable range for OCR processing](https://images.openfoodfacts.org/images/products/941/474/203/8008/nutrition_en.15.400.jpg)
+
 ---
 ## Section 1.2: OUTPUT
 
