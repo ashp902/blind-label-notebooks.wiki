@@ -54,6 +54,7 @@ The evaluation loss and evaluation entropy decrease gradually during validation,
 
 
 **Final Training Summary:**
+
 <img width="682" height="338" alt="image" src="https://github.com/user-attachments/assets/09516f4b-4282-4c4b-9a50-9f5e8760ed25" />
 
 
