@@ -29,14 +29,19 @@ You can replace/add images as needed — placeholders are provided where your no
 
 1. Nutrition table detected with tight, accurate bounding box.
 <img width="541" height="328" alt="image" src="https://github.com/user-attachments/assets/54e28580-c177-49e9-bc5b-81fa7bec08e4" />
+<img width="726" height="440" alt="image" src="https://github.com/user-attachments/assets/6467f2c9-85df-4e8d-abb6-0492ec47ad95" />
+
 
 2. Slight vertical offset, but correct region localized.
+<img width="750" height="590" alt="image" src="https://github.com/user-attachments/assets/0c745b98-8aa6-43aa-a4da-e867278ca122" />
 <img width="539" height="317" alt="image" src="https://github.com/user-attachments/assets/7adb2b88-fb98-43ba-8115-853d456456cf" />
 
 3. Small table detected correctly on a compact label.
+<img width="780" height="1056" alt="image" src="https://github.com/user-attachments/assets/cf7f6c34-0c94-40e6-9048-d79e0ac12844" />
 <img width="359" height="314" alt="image" src="https://github.com/user-attachments/assets/b17a0cd4-fa78-4a58-8ebd-b784319fd1d2" />
 
 4. Box slightly too wide, still covers the full nutrition table.
+<img width="790" height="1411" alt="image" src="https://github.com/user-attachments/assets/db031c0d-3ec5-4d01-8397-b18f6f9eb59e" />
 <img width="790" height="1411" alt="image" src="https://github.com/user-attachments/assets/86bce729-418d-499f-9183-342359abe9fd" />
 
 5. Near-perfect overlap with ground truth.
